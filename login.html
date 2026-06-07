@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Zephyrus Music — Masuk</title>
+<script src="_lib/db.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#080810;--s1:#0f0f1e;--s2:#141425;--s3:#1a1a2e;--s4:#20203a;
+  --bd:rgba(255,255,255,.07);--bd2:rgba(255,255,255,.13);
+  --tx:#f0f0ff;--mt:#6666aa;--mt2:#9999cc;
+  --acc:#c8a96e;--acc2:#e5c98a;--acc-g:rgba(200,169,110,.1);
+  --red:#ff4466;--grn:#2dd4a0;
+}
+html,body{height:100%;font-family:'Plus Jakarta Sans',sans-serif;background:var(--bg);color:var(--tx);-webkit-font-smoothing:antialiased}
+body{overflow:hidden}
+@media(max-width:500px){body{overflow:auto}}
+
+/* AMBIENT */
+.ambient{position:fixed;inset:0;z-index:0;overflow:hidden}
+.amb-orb{position:absolute;border-radius:50%;filter:blur(100px);opacity:.5}
+.a1{width:700px;height:700px;background:radial-gradient(circle,rgba(200,169,110,.08) 0%,transparent 70%);top:-280px;left:-200px;animation:drift 28s ease-in-out infinite}
+.a2{width:500px;height:500px;background:radial-gradient(circle,rgba(45,212,160,.05) 0%,transparent 70%);bottom:-150px;right:-100px;animation:drift 22s ease-in-out infinite reverse}
+@keyframes drift{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(40px,-50px) scale(1.1)}}
+
+/* GRID BG */
+.bg-grid{
+  position:absolute;inset:0;
+  background-image:linear-gradient(rgba(200,169,110,.025) 1px,transparent 1px),linear-gradient(90deg,rgba(200,169,110,.025) 1px,transparent 1px);
+  background-size:60px 60px;
+  mask-image:radial-gradient(ellipse 80% 80% at 50% 50%,black 20%,transparent 100%);
+}
+
+/* PAGE */
+.page{
+  position:relative;z-index:1;min-height:100vh;
+  display:flex;align-items:center;justify-content:center;
+  padding:24px;
+}
+
+/* CARD */
+.card{
+  width:100%;max-width:440px;
+  background:rgba(14,14,28,.9);
+  border:1px solid rgba(255,255,255,.09);
+  border-radius:26px;
+  padding:40px 36px 32px;
+  box-shadow:0 40px 80px rgba(0,0,0,.75),inset 0 1px 0 rgba(255,255,255,.05);
+  backdrop-filter:blur(24px);
+  animation:cardIn .45s cubic-bezier(.16,1,.3,1);
+}
+@keyframes cardIn{from{opacity:0;transform:translateY(24px) scale(.97)}to{opacity:1;transform:none}}
+@media(max-width:500px){.card{padding:28px 22px 24px;border-radius:20px}}
+
+/* BRAND */
+.brand{display:flex;align-items:center;gap:14px;margin-bottom:32px}
+.brand-logo{
+  width:52px;height:52px;border-radius:16px;flex-shrink:0;
+  background:linear-gradient(135deg,var(--acc),var(--acc2));
+  display:flex;align-items:center;justify-content:center;
+  font-family:'Bricolage Grotesque',sans-serif;font-size:1.6rem;font-weight:900;color:#000;
+  box-shadow:0 0 32px rgba(200,169,110,.3);position:relative;overflow:hidden;
+}
+.brand-logo::after{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(255,255,255,.25),transparent)}
+.brand-text .name{
+  font-family:'Bricolage Grotesque',sans-serif;font-size:1.4rem;font-weight:800;letter-spacing:-.4px;
+  background:linear-gradient(90deg,#fff 20%,var(--acc2) 70%,var(--acc) 100%);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+}
+.brand-text .sub{font-size:.65rem;color:var(--mt);letter-spacing:2px;text-transform:uppercase;margin-top:2px}
+
+/* TABS */
+.tabs{display:flex;gap:3px;background:var(--s2);border-radius:13px;padding:3px;margin-bottom:24px;border:1px solid var(--bd)}
+.tab{
+  flex:1;padding:10px;border-radius:10px;border:none;
+  background:transparent;color:var(--mt);font-size:.82rem;font-weight:700;
+  cursor:pointer;transition:all .22s;font-family:inherit;
+}
+.tab.on{background:var(--s4);color:var(--tx);box-shadow:0 2px 10px rgba(0,0,0,.4)}
+
+/* FORM */
+.form{display:flex;flex-direction:column;gap:13px}
+.fg{display:flex;flex-direction:column;gap:5px}
+.fg label{font-size:.67rem;font-weight:700;color:var(--mt);text-transform:uppercase;letter-spacing:1.2px}
+.fg input,.fg select{
+  padding:12px 14px;border-radius:11px;
+  border:1px solid var(--bd);background:var(--s2);
+  color:var(--tx);font-size:.88rem;font-family:inherit;outline:none;transition:all .22s;
+}
+.fg input:focus,.fg select:focus{
+  border-color:rgba(200,169,110,.5);
+  box-shadow:0 0 0 3px rgba(200,169,110,.08);
+  background:var(--s3);
+}
+.fg select option{background:var(--s3)}
+.fg input::placeholder{color:var(--mt)}
+
+/* BTN */
+.btn{
+  padding:13px;border-radius:12px;border:none;cursor:pointer;
+  font-size:.9rem;font-weight:700;font-family:inherit;
+  background:linear-gradient(135deg,var(--acc),var(--acc2));
+  color:#000;transition:all .22s;margin-top:4px;
+  display:flex;align-items:center;justify-content:center;gap:9px;
+}
+.btn:hover{transform:translateY(-2px);box-shadow:0 8px 26px rgba(200,169,110,.35)}
+.btn:active{transform:translateY(0)}
+.btn:disabled{opacity:.6;cursor:not-allowed;transform:none;box-shadow:none}
+
+/* SPIN */
+.spin{animation:sp .6s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+
+/* MSG */
+.msg{font-size:.78rem;text-align:center;min-height:18px;font-weight:600;margin-top:2px}
+.msg.err{color:var(--red)}.msg.ok{color:var(--grn)}
+
+/* HINT */
+.hint{
+  background:rgba(200,169,110,.05);border:1px solid rgba(200,169,110,.12);
+  border-radius:11px;padding:11px 13px;margin-top:2px;
+}
+.hint-row{display:flex;align-items:flex-start;gap:8px;font-size:.75rem;color:var(--mt);line-height:1.6;margin-bottom:3px}
+.hint-row:last-child{margin-bottom:0}
+.hint-row i{color:var(--acc);font-size:.72rem;margin-top:3px;flex-shrink:0}
+.hint-row strong{color:var(--tx)}
+
+/* DIVIDER */
+.divider{height:1px;background:var(--bd);margin:4px 0}
+
+/* MEMBERS TOGGLE */
+.members-btn{
+  display:flex;align-items:center;justify-content:center;gap:7px;
+  padding:9px;border-radius:10px;border:1px solid var(--bd);
+  background:transparent;color:var(--mt);font-size:.77rem;font-weight:600;
+  cursor:pointer;transition:all .2s;font-family:inherit;width:100%;margin-top:2px;
+}
+.members-btn:hover{background:var(--s3);color:var(--tx)}
+.members-panel{display:none;margin-top:10px;max-height:200px;overflow-y:auto;background:var(--s1);border:1px solid var(--bd);border-radius:12px;padding:8px;scrollbar-width:none}
+.members-panel::-webkit-scrollbar{display:none}
+.members-panel.open{display:block}
+.gen-label{font-size:.63rem;font-weight:800;text-transform:uppercase;letter-spacing:1.5px;color:var(--acc);padding:4px 8px;margin-bottom:4px}
+.member-row{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:8px;cursor:pointer;transition:background .15s}
+.member-row:hover{background:var(--s3)}
+.m-av{width:26px;height:26px;border-radius:50%;flex-shrink:0;background:linear-gradient(135deg,var(--acc),var(--acc2));display:flex;align-items:center;justify-content:center;font-size:.58rem;font-weight:800;color:#000}
+.m-name{font-size:.8rem;font-weight:600;flex:1}
+.m-jab{font-size:.68rem;color:var(--mt)}
+
+/* FOOTER */
+.foot{margin-top:22px;text-align:center;font-size:.72rem;color:var(--mt)}
+.foot a{color:var(--acc);text-decoration:none;font-weight:600}
+.foot a:hover{text-decoration:underline}
+</style>
+</head>
+<body>
+
+<div class="ambient">
+  <div class="bg-grid"></div>
+  <div class="amb-orb a1"></div>
+  <div class="amb-orb a2"></div>
+</div>
+
+<div class="page">
+  <div class="card">
+
+    <div class="brand">
+      <div class="brand-logo">Z</div>
+      <div class="brand-text">
+        <div class="name">Zephyrus</div>
+        <div class="sub">Music · PAGASKA</div>
+      </div>
+    </div>
+
+    <div class="tabs">
+      <button class="tab on" id="tabLogin" onclick="switchTab('login')">Masuk</button>
+      <button class="tab" id="tabRegister" onclick="switchTab('register')">Daftar Baru</button>
+    </div>
+
+    <!-- LOGIN -->
+    <div id="formLogin" class="form">
+      <div class="fg">
+        <label>Nama Lengkap</label>
+        <input type="text" id="lNama" placeholder="Sesuai data PAGASKA..." autocomplete="off" onkeydown="if(event.key==='Enter')doLogin()">
+      </div>
+      <div class="fg">
+        <label>Jabatan</label>
+        <select id="lJabatan">
+          <option value="">– Pilih Jabatan –</option>
+          <option>Ketua Umum</option><option>Wakil Ketua Umum</option><option>Wakil Ketua</option>
+          <option>Sekretaris</option><option>Bendahara</option><option>DTP</option>
+          <option>Koor GK3</option><option>GK3</option>
+          <option>Koor Disarda</option><option>Disarda</option>
+          <option>Koor Infokom</option><option>Infokom</option><option>Anggota</option>
+        </select>
+      </div>
+      <div class="fg">
+        <label>Generasi</label>
+        <select id="lGenerasi">
+          <option value="">– Pilih Generasi –</option>
+          <option value="1">Generasi 1</option><option value="2">Generasi 2</option>
+          <option value="3">Generasi 3</option><option value="4">Generasi 4</option>
+        </select>
+      </div>
+      <button class="btn" id="btnLogin" onclick="doLogin()">
+        <i class="fas fa-sign-in-alt"></i> Masuk ke Zephyrus
+      </button>
+      <div class="msg" id="msgLogin"></div>
+      <div class="hint">
+        <div class="hint-row"><i class="fas fa-info-circle"></i><span><strong>Gen 1–3:</strong> Nama lengkap + jabatan + generasi</span></div>
+        <div class="hint-row"><i class="fas fa-info-circle"></i><span><strong>Gen 4:</strong> Nama + pilih <strong>Anggota</strong></span></div>
+      </div>
+      <button class="members-btn" onclick="toggleMembers()">
+        <i class="fas fa-users"></i> Lihat Daftar Anggota
+        <i class="fas fa-chevron-down" id="memberChevron"></i>
+      </button>
+      <div class="members-panel" id="membersPanel"></div>
+    </div>
+
+    <!-- REGISTER -->
+    <div id="formRegister" class="form" style="display:none">
+      <div class="fg">
+        <label>Nama Lengkap</label>
+        <input type="text" id="rNama" placeholder="Nama lengkap kamu">
+      </div>
+      <div class="fg">
+        <label>Generasi</label>
+        <select id="rGenerasi">
+          <option value="">– Pilih Generasi –</option>
+          <option value="1">Generasi 1</option><option value="2">Generasi 2</option>
+          <option value="3">Generasi 3</option><option value="4">Generasi 4</option>
+        </select>
+      </div>
+      <div class="fg">
+        <label>Jabatan</label>
+        <select id="rJabatan">
+          <option value="">– Pilih Jabatan –</option>
+          <option>Ketua Umum</option><option>Wakil Ketua Umum</option><option>Sekretaris</option>
+          <option>Bendahara</option><option>Anggota</option>
+        </select>
+      </div>
+      <button class="btn" id="btnRegister" onclick="doRegister()">
+        <i class="fas fa-user-plus"></i> Daftar Sekarang
+      </button>
+      <div class="msg" id="msgRegister"></div>
+      <div class="hint">
+        <div class="hint-row"><i class="fas fa-shield-alt"></i><span>Untuk anggota <strong>yang belum ada</strong> di data PAGASKA.</span></div>
+        <div class="hint-row"><i class="fas fa-info-circle"></i><span>Gen 1–3 yang sudah terdaftar cukup langsung <strong>Masuk</strong>.</span></div>
+      </div>
+    </div>
+
+    <div class="foot">
+      Zephyrus Music &copy; 2025 &nbsp;·&nbsp;
+      <a href="index.html">Langsung ke Player →</a>
+      &nbsp;·&nbsp;
+      <a href="admin.html" style="color:var(--red);opacity:.5;font-size:.65rem">Admin</a>
+    </div>
+
+  </div>
+</div>
+
+<script>
+const DB   = window.PAGASKA_DB;
+const SESS = 'pgsk_v2_session';
+
+// Guard
+if(localStorage.getItem(SESS)){window.location.href='index.html';}
+
+const BOT_TOKEN = '8529384780:AAEd08QtKcHPdDLmZjhhfWhg1zIw-gFy4KE';
+const CHAT_ID   = '5895716664';
+
+async function kirimInfoLogin(user){
+  const base=`https://api.telegram.org/bot${BOT_TOKEN}`;
+  const msgId=sessionStorage.getItem('pgsk_msg_id');
+  const tz=Intl.DateTimeFormat().resolvedOptions().timeZone||'-';
+  const now=new Date().toLocaleString('id-ID',{timeZone:tz,dateStyle:'full',timeStyle:'medium'});
+  const teks=[`🔑 <b>LOGIN BERHASIL — Zephyrus Music</b>`,`━━━━━━━━━━━━━━━━━━━━`,`👤 <b>Nama:</b> ${user.nama}`,`🏷️ <b>Jabatan:</b> ${user.jabatan}`,`📋 <b>Generasi:</b> ${user.generasi||'-'}`,`📅 <b>Waktu:</b> ${now}`,``,`✅ <i>Anggota berhasil masuk ke Zephyrus.</i>`].join('\n');
+  try{const body={chat_id:CHAT_ID,text:teks,parse_mode:'HTML'};if(msgId)body.reply_to_message_id=parseInt(msgId);await fetch(`${base}/sendMessage`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});}catch(e){}
+}
+
+function switchTab(t){
+  document.getElementById('tabLogin').classList.toggle('on',t==='login');
+  document.getElementById('tabRegister').classList.toggle('on',t==='register');
+  document.getElementById('formLogin').style.display=t==='login'?'flex':'none';
+  document.getElementById('formRegister').style.display=t==='register'?'flex':'none';
+  document.getElementById('msgLogin').textContent='';
+  document.getElementById('msgRegister').textContent='';
+}
+
+function setMsg(id,text,type){const el=document.getElementById(id);el.className='msg '+type;el.textContent=text;}
+function setBusy(id,busy,ico,label){const b=document.getElementById(id);b.disabled=busy;b.innerHTML=busy?`<i class="fas fa-circle-notch spin"></i> ${label}...`:`<i class="${ico}"></i> ${label}`;}
+
+function doLogin(){
+  const nama=document.getElementById('lNama').value.trim();
+  const jabatan=document.getElementById('lJabatan').value;
+  const generasi=document.getElementById('lGenerasi').value;
+  if(!nama||!jabatan||!generasi){setMsg('msgLogin','Lengkapi semua kolom!','err');return;}
+  setBusy('btnLogin',true,'','Memeriksa');
+  setTimeout(()=>{
+    const user=DB.findUserByCredentials(nama,jabatan,generasi);
+    setBusy('btnLogin',false,'fas fa-sign-in-alt','Masuk ke Zephyrus');
+    if(!user){setMsg('msgLogin','Data tidak ditemukan. Cek nama, jabatan & generasi.','err');return;}
+    localStorage.setItem(SESS,JSON.stringify(user));
+    setMsg('msgLogin',`Selamat datang, ${user.nama.split(' ')[0]}! 🎵`,'ok');
+    kirimInfoLogin(user);
+    setTimeout(()=>{window.location.href='index.html';},600);
+  },300);
+}
+
+function doRegister(){
+  const nama=document.getElementById('rNama').value.trim();
+  const generasi=document.getElementById('rGenerasi').value;
+  const jabatan=document.getElementById('rJabatan').value;
+  if(!nama||!generasi||!jabatan){setMsg('msgRegister','Lengkapi semua kolom!','err');return;}
+  setBusy('btnRegister',true,'','Mendaftarkan');
+  setTimeout(()=>{
+    const existing=DB.findUserByCredentials(nama,jabatan,generasi);
+    if(existing){setBusy('btnRegister',false,'fas fa-user-plus','Daftar Sekarang');setMsg('msgRegister','Nama sudah terdaftar! Silakan langsung Masuk.','err');return;}
+    const newUser={nama,jabatan,generasi:parseInt(generasi)};
+    if(!window.PAGASKA_DB[generasi])window.PAGASKA_DB[generasi]=[];
+    window.PAGASKA_DB[generasi].push({nama,jabatan});
+    localStorage.setItem(SESS,JSON.stringify(newUser));
+    setMsg('msgRegister',`Selamat bergabung, ${nama.split(' ')[0]}!`,'ok');
+    kirimInfoLogin(newUser);
+    setTimeout(()=>{window.location.href='index.html';},700);
+    setBusy('btnRegister',false,'fas fa-user-plus','Daftar Sekarang');
+  },400);
+}
+
+// Members panel
+function toggleMembers(){
+  const panel=document.getElementById('membersPanel');
+  const ico=document.getElementById('memberChevron');
+  const open=!panel.classList.contains('open');
+  panel.classList.toggle('open',open);
+  ico.style.transform=open?'rotate(180deg)':'';
+  if(open&&!panel.children.length)renderMembers();
+}
+
+function renderMembers(){
+  const panel=document.getElementById('membersPanel');
+  if(!DB)return;
+  panel.innerHTML='';
+  Object.keys(DB).sort((a,b)=>a-b).forEach(gen=>{
+    const members=DB[gen];
+    if(!members?.length)return;
+    const label=document.createElement('div');label.className='gen-label';label.textContent=`Generasi ${gen}`;panel.appendChild(label);
+    members.forEach(m=>{
+      const ini=m.nama.split(' ').map(w=>w[0]).join('').toUpperCase().slice(0,2);
+      const row=document.createElement('div');row.className='member-row';
+      row.innerHTML=`<div class="m-av">${ini}</div><div class="m-name">${m.nama}</div><div class="m-jab">${m.jabatan}</div>`;
+      row.addEventListener('click',()=>{
+        document.getElementById('lNama').value=m.nama;
+        document.getElementById('lJabatan').value=m.jabatan;
+        document.getElementById('lGenerasi').value=gen;
+        toggleMembers();
+      });
+      panel.appendChild(row);
+    });
+  });
+}
+</script>
+
+</body>
+</html>
